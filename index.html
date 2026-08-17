@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIMPEL NU — IPNU IPPNU Brumbung</title>
+<style>
+:root{--g:#047857;--g2:#065f46;--bg:#f3f4f6;--card:#fff;--line:#e5e7eb;--txt:#1f2937;--muted:#6b7280;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
+aside{width:250px;position:fixed;left:0;top:0;bottom:0;background:linear-gradient(180deg,#064e3b,#022c22);color:white;padding:22px 16px;z-index:5}
+.brand{font-weight:900;font-size:21px}.brand small{display:block;font-size:11px;color:#a7f3d0;font-weight:500;margin-top:3px}
+nav{margin-top:25px}nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#d1fae5;padding:12px 13px;border-radius:9px;margin:4px 0}nav button:hover,nav button.active{background:#047857;color:#fff}
+main{margin-left:250px;padding:26px;max-width:1500px;width:100%}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-size:26px;margin:4px 0}.pill{background:#dcfce7;color:#166534;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px #00000009}
+.stat{color:white;border:0}.s1{background:linear-gradient(135deg,#22c55e,#15803d)}.s2{background:linear-gradient(135deg,#34d399,#059669)}.s3{background:linear-gradient(135deg,#fb7185,#e11d48)}.s4{background:linear-gradient(135deg,#fbbf24,#d97706)}
+.stat strong{display:block;font-size:25px;margin:6px 0}.stat small{opacity:.88}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+input,select,textarea{border:1px solid #d1d5db;border-radius:9px;padding:9px;background:#fff}.search{flex:1;min-width:230px}
+.btn{border:0;border-radius:9px;padding:9px 13px;font-weight:800}.primary{background:var(--g);color:#fff}.secondary{background:#e5e7eb;color:#374151}.danger{background:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;font-size:13px}th{color:#6b7280;background:#fafafa}.tag{background:#dcfce7;color:#166534;border-radius:999px;padding:4px 7px;font-size:11px;font-weight:800}
+.hidden{display:none!important}.notice{padding:12px;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:10px;color:#166534;font-size:13px}.muted{color:var(--muted);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal{background:#fff;border-radius:15px;padding:20px;width:min(500px,100%)}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{font-size:12px;padding:7px 9px;border-radius:8px;background:#f3f4f6;color:#4b5563}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
+@media(max-width:900px){aside{width:205px}main{margin-left:205px}.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.app{display:block}aside{position:static;width:100%}main{margin:0;padding:15px}.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start;gap:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">SIMPEL NU<small>IPNU IPPNU Ranting Brumbung</small></div>
+  <nav>
+    <button class="active" data-tab="dashboard">🏠 Dashboard</button>
+    <button data-tab="pengurus">👥 Data Pengurus</button>
+    <button data-tab="kas">💰 Kas & Iuran</button>
+    <button data-tab="materi">📚 Materi Keilmuan</button>
+    <button data-tab="dokumentasi">🖼️ Dokumentasi</button>
+    <button data-tab="lagu">🎵 Lagu & Mars</button>
+  </nav>
+</aside>
+<main>
+<div class="top"><div><span class="pill">RANTING BRUMBUNG</span><h1 id="title">Dashboard SIMPEL NU</h1></div><div><span id="conn" class="status">Belum dikonfigurasi</span> <span id="authState" class="status">Pengunjung</span> <button class="btn secondary" id="loginBtn" onclick="openLogin()">🔐 Login Admin</button> <button class="btn danger hidden" id="logoutBtn" onclick="logoutAdmin()">Keluar</button> <button class="btn secondary" onclick="openConfig()">⚙️ Konfigurasi</button></div></div>
+
+<section id="dashboard">
+<div class="notice">Website publik SIMPEL NU. Pengunjung dapat melihat data. Setelah Supabase dikonfigurasi, hanya pengguna yang login yang dapat melakukan perubahan.</div>
+<div class="grid">
+<div class="card stat s1"><small>Total Pengurus</small><strong id="total">0</strong><small>IPNU + IPPNU</small></div>
+<div class="card stat s2"><small>Pemasukan</small><strong id="income">Rp 0</strong><small>Kas & iuran</small></div>
+<div class="card stat s3"><small>Pengeluaran</small><strong id="expense">Rp 0</strong><small>Operasional</small></div>
+<div class="card stat s4"><small>Saldo</small><strong id="balance">Rp 0</strong><small>Saldo kas</small></div>
+</div>
+<div class="card"><h3>SIMPEL NU Brumbung</h3><p class="muted">Desa Brumbung, Kecamatan Kepung, Kabupaten Kediri.</p><p class="muted">Versi ini disiapkan agar dapat terhubung ke database Supabase. Kamu cukup memasukkan Project URL dan Publishable/Anon Key pada menu ⚙️ Konfigurasi.</p></div>
+</section>
+
+<section id="pengurus" class="hidden">
+<div class="card">
+<div class="toolbar"><input id="q" class="search" placeholder="Cari nama pengurus..."><select id="org"><option>Semua</option><option>IPNU</option><option>IPPNU</option></select><button class="btn primary" id="addBtn">＋ Tambah Pengurus</button></div>
+<div style="overflow:auto"><table><thead><tr><th>No</th><th>Nama</th><th>Organisasi</th><th>Jabatan</th><th>Alamat</th><th>No. HP</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div></section>
+
+<section id="kas" class="hidden"><div class="card"><h2>Kas & Iuran</h2><div class="toolbar"><button class="btn primary" id="kasAddBtn" onclick="openKas()">＋ Transaksi</button></div><div style="overflow:auto"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="kasRows"></tbody></table></div></div></section>
+<section id="materi" class="hidden"><div class="card"><h2>Materi Keilmuan</h2><p class="muted">Materi yang dipublikasikan admin akan tampil di sini.</p><div id="materiList"></div></div></section>
+<section id="dokumentasi" class="hidden"><div class="card"><h2>Dokumentasi</h2><p class="muted">Dokumentasi kegiatan yang dipublikasikan admin akan tampil di sini.</p><div id="docList"></div></div></section>
+<section id="lagu" class="hidden"><div class="card"><h2>Lagu & Mars</h2><p class="muted">Lagu dan Mars yang dipublikasikan admin akan tampil di sini.</p><div id="laguList"></div></div></section>
+</main></div>
+
+<div id="memberModal" class="modal-bg"><div class="modal"><h3 id="mtitle">Tambah Pengurus</h3>
+<div class="field"><label>Nama</label><input id="mn"></div><div class="row"><div class="field"><label>Organisasi</label><select id="mo"><option>IPNU</option><option>IPPNU</option></select></div><div class="field"><label>Jabatan</label><input id="mj"></div></div>
+<div class="field"><label>Alamat</label><input id="ma" value="Brumbung"></div><div class="field"><label>No. HP</label><input id="mh"></div>
+<div style="text-align:right"><button class="btn secondary" onclick="closeModal()">Batal</button> <button class="btn primary" onclick="saveMember()">Simpan</button></div></div></div>
+
+<div id="kasModal" class="modal-bg"><div class="modal"><h3>Tambah Transaksi</h3><div class="field"><label>Keterangan</label><input id="kk"></div><div class="row"><div class="field"><label>Jenis</label><select id="kt"><option value="pemasukan">Pemasukan</option><option value="pengeluaran">Pengeluaran</option></select></div><div class="field"><label>Jumlah</label><input id="kj" type="number"></div></div><div class="field"><label>Tanggal</label><input id="kd" type="date"></div><div style="text-align:right"><button class="btn secondary" onclick="closeKas()">Batal</button> <button class="btn primary" onclick="saveKas()">Simpan</button></div></div></div>
+
+
+<div id="loginModal" class="modal-bg"><div class="modal"><h3>🔐 Login Admin</h3>
+<p class="muted">Login menggunakan akun Admin yang dibuat di Supabase.</p>
+<div class="field"><label>Email</label><input id="le" type="email" autocomplete="username" placeholder="Email admin"></div>
+<div class="field"><label>Password</label><input id="lp" type="password" autocomplete="current-password" placeholder="Password admin"></div>
+<div id="loginErr" class="notice hidden" style="margin-bottom:10px"></div>
+<div style="text-align:right"><button class="btn secondary" onclick="closeLogin()">Batal</button> <button class="btn primary" onclick="loginAdmin()">Masuk</button></div>
+</div></div>
+
+<div id="configModal" class="modal-bg"><div class="modal"><h3>Konfigurasi Supabase</h3><p class="muted">Isi dua kolom ini di komputer kamu. Nilainya disimpan hanya di browser ini.</p><div class="field"><label>Project URL</label><input id="su"></div><div class="field"><label>Publishable / Anon Key</label><textarea id="sk" rows="4"></textarea></div><div style="text-align:right"><button class="btn secondary" onclick="closeConfig()">Batal</button> <button class="btn primary" onclick="saveConfig()">Simpan & Hubungkan</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const initialMembers = [{"id": 1, "nama": "M. Wahyu Shofyan Jauhari", "organisasi": "IPNU", "jabatan": "Ketua", "alamat": "Brumbung", "no_hp": "081234567890"}, {"id": 2, "nama": "M. Muizulhaq Abdillah", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567891"}, {"id": 3, "nama": "M. Ilham Rohmatillah", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567892"}, {"id": 4, "nama": "M. Rifqi Ulil Abror", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567893"}, {"id": 5, "nama": "Ahmad Dittya Sayla Dhammar", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567894"}, {"id": 6, "nama": "M. Fathir Al Fatih", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567895"}, {"id": 7, "nama": "Asani Makrifaturrohib", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567896"}, {"id": 8, "nama": "Irfi Dwi Ramadani", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567897"}, {"id": 9, "nama": "Ikmal Najib Anshori", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567898"}, {"id": 10, "nama": "Muhammad Syihabuddin", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567899"}, {"id": 11, "nama": "M Syaikhu Rozikin", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567900"}, {"id": 12, "nama": "Rayhan Abhinaya Putra", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567901"}, {"id": 13, "nama": "Rehan Khynur Firdaus", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567902"}, {"id": 14, "nama": "Dani Dermawan", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567903"}, {"id": 15, "nama": "Achmad Baghja Hafizth", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567904"}, {"id": 16, "nama": "Ahmad Noorizki Juhaizil", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567905"}, {"id": 17, "nama": "Fiter Adi Nugroho", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567906"}, {"id": 18, "nama": "M. Hilal Choiruddin", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567907"}, {"id": 19, "nama": "Muhammad Reyhan Yoga", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567908"}, {"id": 20, "nama": "Ahmad Rif'an Hannani", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567909"}, {"id": 21, "nama": "Efano Ken Arifandi", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567910"}, {"id": 22, "nama": "M. Irvan Arias Rohman Diki", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567911"}, {"id": 23, "nama": "Jaxxenn Satriaa", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567912"}, {"id": 24, "nama": "Lefa Dora Hasti Mada", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567913"}, {"id": 25, "nama": "Pranata Jaya Dewangga", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567914"}, {"id": 26, "nama": "M. Imron Fauzi", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567915"}, {"id": 27, "nama": "Robi Aftan Mawana Aditya", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567916"}, {"id": 28, "nama": "M. Wastiqudin Annasih", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567917"}, {"id": 29, "nama": "Okta Jaya", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567918"}, {"id": 30, "nama": "Nassa Nailatun Naja", "organisasi": "IPPNU", "jabatan": "Ketua", "alamat": "Brumbung", "no_hp": "081234567919"}, {"id": 31, "nama": "Rama Nur Yanti", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567920"}, {"id": 32, "nama": "Emilia Dwi Kafanila", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567921"}, {"id": 33, "nama": "Rima Nur Aini", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567922"}, {"id": 34, "nama": "Indah Sri Wahyuni", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567923"}, {"id": 35, "nama": "Tasya Imelda Nur Ayunda", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567924"}, {"id": 36, "nama": "Hani Maulidia", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567925"}, {"id": 37, "nama": "Diska Rosyidatul Zahra", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567926"}, {"id": 38, "nama": "Lutfia Alviani", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567927"}, {"id": 39, "nama": "Keisha Aredya Natasha", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567928"}, {"id": 40, "nama": "Alvian Zulfiani", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567929"}, {"id": 41, "nama": "Maslakhatu Nisa'", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567930"}, {"id": 42, "nama": "Sinta Dewi Nuriyani Azizah", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567931"}, {"id": 43, "nama": "Niswatul Amelia Ulfa", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567932"}, {"id": 44, "nama": "Risma Intan Qur'aini", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567933"}, {"id": 45, "nama": "Natasha Keisha Aredya", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567934"}, {"id": 46, "nama": "Meida Lailatul Husna", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567935"}, {"id": 47, "nama": "Sinta Muliana", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567936"}, {"id": 48, "nama": "Maulida Marisya Dwi Afitra", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567937"}, {"id": 49, "nama": "Nahwatul Hidayah", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567938"}, {"id": 50, "nama": "Diana Aulia Sandra", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567939"}, {"id": 51, "nama": "Nur Alfi Lailatul Fitria", "organisasi": "IPPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567940"}, {"id": 52, "nama": "M. Shabiqul khoiri", "organisasi": "IPNU", "jabatan": "Pengurus", "alamat": "Brumbung", "no_hp": "081234567941"}];
+let members = JSON.parse(localStorage.getItem("simpel_members")||"null") || initialMembers;
+let kas = JSON.parse(localStorage.getItem("simpel_kas")||"[]");
+let editId=null, supa=null, currentSession=null;
+const ADMIN_UID="2b6c10fb-caf8-4687-ad86-51d89b75de50";
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+function rupiah(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
+function setStatus(t,cls=""){const e=document.getElementById("conn");e.textContent=t;e.className="status "+cls}
+function openConfig(){document.getElementById("su").value=localStorage.getItem("supabase_url")||"";document.getElementById("sk").value=localStorage.getItem("supabase_key")||"";document.getElementById("configModal").style.display="flex"}
+function closeConfig(){document.getElementById("configModal").style.display="none"}
+function saveConfig(){const u=document.getElementById("su").value.trim().replace(/\/$/,""),k=document.getElementById("sk").value.trim();if(!u||!k){alert("URL dan key wajib diisi.");return}localStorage.setItem("supabase_url",u);localStorage.setItem("supabase_key",k);closeConfig();connect()}
+async function connect(){
+ const u=localStorage.getItem("supabase_url"),k=localStorage.getItem("supabase_key");
+ if(!u||!k){setStatus("Belum dikonfigurasi");return}
+ try{
+   if(!window.supabase){setStatus("Library Supabase belum termuat","err");alert("Koneksi belum siap. Tutup file lalu buka kembali dengan internet aktif.");return}
+   supa=window.supabase.createClient(u,k); setStatus("Terhubung","ok");
+   const ss=await supa.auth.getSession(); currentSession=ss.data.session;
+   supa.auth.onAuthStateChange((_event,session)=>{currentSession=session;updateAuthUI()});
+   updateAuthUI();
+   await loadRemote();
+ }catch(e){setStatus("Gagal terhubung","err");console.error(e)}
+}
+async function loadRemote(){
+ try{
+   const p=await supa.from("pengurus").select("*").order("id");
+   if(!p.error && p.data) members=p.data;
+   const t=await supa.from("transaksi_kas").select("*").order("tanggal",{ascending:false});
+   if(!t.error && t.data) kas=t.data;
+   localStorage.setItem("simpel_members",JSON.stringify(members));localStorage.setItem("simpel_kas",JSON.stringify(kas));
+   renderAll();
+ }catch(e){console.error(e)}
+}
+async function requireAuth(){
+ if(!supa){alert("Konfigurasi Supabase dulu melalui ⚙️ Konfigurasi.");return false}
+ const {data:{session},error}=await supa.auth.getSession();
+ currentSession=session;
+ if(!session){openLogin();return false}
+ if(session.user.id!==ADMIN_UID){alert("Akun ini bukan Admin SIMPEL NU.");return false}
+ return true
+}
+async function openLogin(){
+ if(!supa){alert("Hubungkan Supabase dulu melalui ⚙️ Konfigurasi.");return}
+ document.getElementById("loginErr").classList.add("hidden");
+ document.getElementById("loginErr").textContent="";
+ document.getElementById("le").value="";
+ document.getElementById("lp").value="";
+ document.getElementById("loginModal").style.display="flex";
+}
+function closeLogin(){document.getElementById("loginModal").style.display="none"}
+async function loginAdmin(){
+ const email=document.getElementById("le").value.trim();
+ const password=document.getElementById("lp").value;
+ const err=document.getElementById("loginErr");
+ err.classList.add("hidden");
+ if(!email||!password){err.textContent="Email dan password wajib diisi.";err.classList.remove("hidden");return}
+ const r=await supa.auth.signInWithPassword({email,password});
+ if(r.error){err.textContent="Login gagal: "+r.error.message;err.classList.remove("hidden");return}
+ if(r.data.user.id!==ADMIN_UID){
+   await supa.auth.signOut();
+   err.textContent="Login berhasil, tetapi akun ini bukan Admin SIMPEL NU.";
+   err.classList.remove("hidden");
+   return;
+ }
+ currentSession=r.data.session;
+ closeLogin(); updateAuthUI(); renderAll();
+ alert("Login admin berhasil.");
+}
+async function logoutAdmin(){
+ if(supa) await supa.auth.signOut();
+ currentSession=null; updateAuthUI(); renderAll();
+}
+function isAdmin(){return !!currentSession && currentSession.user && currentSession.user.id===ADMIN_UID}
+function updateAuthUI(){
+ const a=isAdmin();
+ document.getElementById("authState").textContent=a?"Admin aktif":"Pengunjung";
+ document.getElementById("authState").className="status "+(a?"ok":"");
+ document.getElementById("loginBtn").classList.toggle("hidden",a);
+ document.getElementById("logoutBtn").classList.toggle("hidden",!a);
+ const add=document.getElementById("addBtn"); if(add) add.classList.toggle("hidden",!a);
+ renderMembers();
+ renderKas();
+}
+
+async function saveMember(){
+ if(!(await requireAuth()))return;
+ const d={nama:document.getElementById("mn").value.trim(),organisasi:document.getElementById("mo").value,jabatan:document.getElementById("mj").value.trim(),alamat:document.getElementById("ma").value.trim(),no_hp:document.getElementById("mh").value.trim()};
+ if(!d.nama||!d.jabatan){alert("Nama dan jabatan wajib diisi.");return}
+ let r=editId?await supa.from("pengurus").update(d).eq("id",editId).select().single():await supa.from("pengurus").insert(d).select().single();
+ if(r.error){alert(r.error.message);return} if(editId)members=members.map(x=>x.id===editId?r.data:x);else members.push(r.data);closeModal();renderAll()
+}
+async function delMember(id){if(!(await requireAuth()))return;if(!confirm("Hapus data ini?"))return;const r=await supa.from("pengurus").delete().eq("id",id);if(r.error){alert(r.error.message);return}members=members.filter(x=>x.id!==id);renderAll()}
+function openMember(id){editId=id||null;const m=id?members.find(x=>x.id===id):null;document.getElementById("mtitle").textContent=m?"Edit Pengurus":"Tambah Pengurus";document.getElementById("mn").value=m?.nama||"";document.getElementById("mo").value=m?.organisasi||"IPNU";document.getElementById("mj").value=m?.jabatan||"";document.getElementById("ma").value=m?.alamat||"Brumbung";document.getElementById("mh").value=m?.no_hp||"";document.getElementById("memberModal").style.display="flex"}
+function closeModal(){document.getElementById("memberModal").style.display="none"}
+function renderMembers(){const q=(document.getElementById("q").value||"").toLowerCase(),o=document.getElementById("org").value;const a=members.filter(m=>m.nama.toLowerCase().includes(q)&&(o==="Semua"||m.organisasi===o));document.getElementById("rows").innerHTML=a.map((m,i)=>`<tr><td>${i+1}</td><td><b>${esc(m.nama)}</b></td><td><span class="tag">${esc(m.organisasi)}</span></td><td>${esc(m.jabatan)}</td><td>${esc(m.alamat)}</td><td>${esc(m.no_hp)}</td><td>${isAdmin()?`<button class="btn secondary" onclick="openMember(${m.id})">Edit</button> <button class="btn danger" onclick="delMember(${m.id})">Hapus</button>`:"<span class=\"muted\">Lihat saja</span>"}</td></tr>`).join("")||'<tr><td colspan="7" style="text-align:center;padding:30px">Belum ada data.</td></tr>'}
+async function saveKas(){if(!(await requireAuth()))return;const d={tanggal:document.getElementById("kd").value||new Date().toISOString().slice(0,10),keterangan:document.getElementById("kk").value.trim(),jenis:document.getElementById("kt").value,jumlah:Number(document.getElementById("kj").value||0)};if(!d.keterangan||!d.jumlah){alert("Lengkapi transaksi.");return}const r=await supa.from("transaksi_kas").insert(d).select().single();if(r.error){alert(r.error.message);return}kas.push(r.data);closeKas();renderAll()}
+async function delKas(id){if(!(await requireAuth()))return;if(!confirm("Hapus transaksi?"))return;const r=await supa.from("transaksi_kas").delete().eq("id",id);if(r.error){alert(r.error.message);return}kas=kas.filter(x=>x.id!==id);renderAll()}
+function openKas(){document.getElementById("kd").value=new Date().toISOString().slice(0,10);document.getElementById("kasModal").style.display="flex"}function closeKas(){document.getElementById("kasModal").style.display="none"}
+function renderKas(){const kb=document.getElementById("kasAddBtn");if(kb)kb.classList.toggle("hidden",!isAdmin());document.getElementById("kasRows").innerHTML=kas.map(x=>`<tr><td>${esc(x.tanggal)}</td><td>${esc(x.keterangan)}</td><td>${esc(x.jenis)}</td><td>${rupiah(x.jumlah)}</td><td>${isAdmin()?`<button class="btn danger" onclick="delKas(${x.id})">Hapus</button>`:"<span class=\"muted\">Lihat saja</span>"}</td></tr>`).join("")||'<tr><td colspan="5" style="text-align:center;padding:30px">Belum ada transaksi.</td></tr>'}
+function renderAll(){renderMembers();renderKas();updateAuthUI();document.getElementById("total").textContent=members.length;const inc=kas.filter(x=>x.jenis==="pemasukan").reduce((a,x)=>a+Number(x.jumlah),0),out=kas.filter(x=>x.jenis==="pengeluaran").reduce((a,x)=>a+Number(x.jumlah),0);document.getElementById("income").textContent=rupiah(inc);document.getElementById("expense").textContent=rupiah(out);document.getElementById("balance").textContent=rupiah(inc-out)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden");document.getElementById("title").textContent=b.textContent.trim()})
+document.getElementById("addBtn").onclick=()=>openMember();document.getElementById("q").oninput=renderMembers;document.getElementById("org").onchange=renderMembers;
+renderAll();connect();
+</script>
+</body></html>
